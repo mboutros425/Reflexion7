@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Reflexion &ndash; Popmusik</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+:root { --teal:#028090; --dark:#1A1A2E; --teal-l:#D8EDEF; }
+body { font-family:-apple-system,'Helvetica Neue',sans-serif; background:#F0F9FB; min-height:100vh; }
+.screen { display:none; }
+.screen.active { display:block; }
+
+#screen-form { min-height:100vh; }
+.hero { background:linear-gradient(160deg,#1A1A2E,#028090); padding:40px 20px 30px; text-align:center; }
+.hero .ic { font-size:48px; display:block; margin-bottom:10px; }
+.hero h1 { color:#fff; font-size:24px; font-weight:800; }
+.hero p { color:rgba(255,255,255,0.75); font-size:14px; margin-top:6px; }
+
+.body { max-width:560px; margin:0 auto; padding:24px 16px 48px; }
+
+.no-judge { background:#fff; border:2px solid var(--teal); border-radius:14px; padding:16px 18px; margin-bottom:20px; display:flex; align-items:center; gap:14px; }
+.no-judge .nj-ic { font-size:32px; flex-shrink:0; }
+.no-judge p { font-size:14px; color:var(--dark); line-height:1.45; }
+.no-judge strong { color:var(--teal); }
+
+.q-card { background:#fff; border-radius:16px; padding:20px; margin-bottom:16px; box-shadow:0 3px 16px rgba(0,0,0,0.08); }
+.q-num { display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; background:var(--teal); color:#fff; border-radius:50%; font-size:14px; font-weight:800; margin-bottom:10px; }
+.q-text { font-size:17px; font-weight:700; color:var(--dark); margin-bottom:12px; line-height:1.35; }
+textarea { width:100%; border:1.5px solid #e8e8e8; border-radius:10px; padding:12px 14px; font-size:15px; font-family:inherit; resize:none; outline:none; min-height:54px; line-height:1.5; transition:border-color .2s,box-shadow .2s; }
+textarea:focus { border-color:var(--teal); box-shadow:0 0 0 3px rgba(2,128,144,0.12); }
+
+.btn-done { display:block; width:100%; background:var(--dark); color:#fff; border:none; border-radius:14px; padding:18px; font-size:17px; font-weight:800; cursor:pointer; margin-top:8px; }
+.btn-done:active { background:#2d2d4e; }
+
+#screen-card { min-height:100vh; padding:24px 16px 60px; }
+.card-bar { display:flex; align-items:center; justify-content:space-between; max-width:560px; margin:0 auto 18px; }
+.card-bar h2 { font-size:20px; font-weight:800; color:var(--dark); }
+#card-output { max-width:560px; margin:0 auto 20px; }
+.refl-card { border-radius:20px; overflow:hidden; box-shadow:0 4px 24px rgba(0,0,0,0.15); }
+.refl-top { background:linear-gradient(135deg,#1A1A2E,#028090); padding:26px 26px 22px; }
+.refl-top .rt-ic { font-size:40px; display:block; margin-bottom:8px; }
+.refl-top h1 { color:#fff; font-size:22px; font-weight:800; }
+.refl-top p { color:rgba(255,255,255,0.7); font-size:13px; margin-top:4px; }
+.refl-body { background:#fff; padding:22px 26px; }
+.refl-row { margin-bottom:18px; padding-bottom:18px; border-bottom:1px solid #f0f0f0; }
+.refl-row:last-child { margin-bottom:0; padding-bottom:0; border-bottom:none; }
+.refl-q { font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:0.6px; color:var(--teal); margin-bottom:5px; }
+.refl-a { font-size:16px; color:var(--dark); line-height:1.5; }
+.refl-a.empty { color:#ccc; font-style:italic; }
+.refl-name { background:var(--teal-l); padding:12px 26px; font-size:13px; color:var(--teal); font-weight:700; }
+
+.btn-save { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; max-width:560px; margin:0 auto 12px; background:var(--teal); color:#fff; border:none; border-radius:14px; padding:18px; font-size:17px; font-weight:800; cursor:pointer; }
+.btn-save:active { background:#016d7a; }
+.btn-new { display:block; width:100%; max-width:560px; margin:0 auto; background:none; border:1.5px solid var(--teal); color:var(--teal); border-radius:14px; padding:14px; font-size:15px; font-weight:600; cursor:pointer; }
+.save-msg { text-align:center; font-size:14px; color:var(--teal); margin-top:10px; min-height:20px; font-weight:600; max-width:560px; margin-left:auto; margin-right:auto; }
+</style>
+</head>
+<body>
+
+<div class="screen active" id="screen-form">
+  <div class="hero">
+    <span class="ic">&#127925;</span>
+    <h1>Was bleibt?</h1>
+    <p>Drei kurze Fragen zur Popmusik-Einheit</p>
+  </div>
+  <div class="body">
+    <div class="no-judge">
+      <span class="nj-ic">&#128172;</span>
+      <p>Hier gibt es <strong>kein Richtig und kein Falsch</strong>. Schreibt einfach das auf, was ihr ehrlich denkt.</p>
+    </div>
+    <div class="q-card">
+      <div class="q-num">1</div>
+      <div class="q-text">Ein Song, den ich jetzt anders h&ouml;re &ndash; und warum?</div>
+      <textarea id="r1" rows="2" placeholder="Schreibt hier&nbsp;&hellip;"></textarea>
+    </div>
+    <div class="q-card">
+      <div class="q-num">2</div>
+      <div class="q-text">Ein Begriff, den ich mir gemerkt habe.</div>
+      <textarea id="r2" rows="2" placeholder="Schreibt hier&nbsp;&hellip;"></textarea>
+    </div>
+    <div class="q-card">
+      <div class="q-num">3</div>
+      <div class="q-text">Das hat mir in der Einheit am meisten Spa&szlig; gemacht.</div>
+      <textarea id="r3" rows="2" placeholder="Schreibt hier&nbsp;&hellip;"></textarea>
+    </div>
+    <button class="btn-done" onclick="buildCard()">&#10024; Reflexionskarte erstellen</button>
+  </div>
+</div>
+
+<div class="screen" id="screen-card">
+  <div class="card-bar">
+    <h2>&#127881; Deine Karte</h2>
+    <button style="background:none;border:none;font-size:15px;color:var(--teal);font-weight:700;cursor:pointer;" onclick="back()">&#8592; &Auml;ndern</button>
+  </div>
+  <div id="card-output"></div>
+  <button class="btn-save" onclick="savePNG()">&#128190; Als Bild speichern</button>
+  <button class="btn-new" onclick="back()">&#8617; Nochmal bearbeiten</button>
+  <div class="save-msg" id="save-msg"></div>
+</div>
+
+<script>
+function v(id){ return (document.getElementById(id).value||'').trim(); }
+document.addEventListener('input', function(e){
+  if(e.target.tagName==='TEXTAREA'){ e.target.style.height='auto'; e.target.style.height=e.target.scrollHeight+'px'; }
+});
+function buildCard(){
+  var a1=v('r1'), a2=v('r2'), a3=v('r3');
+  var html='<div class="refl-card">' +
+    '<div class="refl-top"><span class="rt-ic">&#127925;</span><h1>Was bleibt?</h1><p>Popmusik-Einheit &middot; Klasse 7b</p></div>' +
+    '<div class="refl-body">' +
+      row('Anders geh&ouml;rt', a1) +
+      row('Gemerkter Begriff', a2) +
+      row('Am meisten Spa&szlig;', a3) +
+    '</div>' +
+    '<div class="refl-name">Name: ____________________</div>' +
+  '</div>';
+  document.getElementById('card-output').innerHTML=html;
+  show('screen-card');
+  window.scrollTo(0,0);
+}
+function row(label, ans){
+  var cls = ans ? 'refl-a' : 'refl-a empty';
+  var txt = ans ? ans : '(nichts eingetragen)';
+  return '<div class="refl-row"><div class="refl-q">'+label+'</div><div class="'+cls+'">'+txt+'</div></div>';
+}
+function savePNG(){
+  var msg=document.getElementById('save-msg');
+  msg.textContent='Bild wird erstellt\u2026';
+  var el=document.getElementById('card-output').firstChild;
+  if(!el){ msg.textContent='Keine Karte gefunden.'; return; }
+  html2canvas(el,{scale:2,backgroundColor:null,useCORS:true}).then(function(canvas){
+    var link=document.createElement('a');
+    link.download='Reflexion-Popmusik.png';
+    link.href=canvas.toDataURL('image/png');
+    link.click();
+    msg.textContent='\u2713 Bild gespeichert!';
+    setTimeout(function(){ msg.textContent=''; },3000);
+  }).catch(function(){ msg.textContent='Fehler \u2013 bitte Screenshot machen.'; });
+}
+function back(){ show('screen-form'); window.scrollTo(0,0); }
+function show(id){
+  document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+}
+</script>
+</body>
+</html>
